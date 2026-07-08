@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daily Cake Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #fdf6f0;
+    --card: #ffffff;
+    --ink: #3a2a24;
+    --muted: #9b877d;
+    --line: #f0e3d9;
+    --pink: #e8788a;
+    --pink-dark: #d95c72;
+    --cream: #fbe9dd;
+    --gold: #f4b942;
+    --shadow: 0 12px 30px -12px rgba(160, 90, 70, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: radial-gradient(1200px 600px at 80% -10%, #ffe9df 0%, var(--bg) 45%);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  header .emoji { font-size: 44px; display: block; }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(28px, 5vw, 40px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-top: 4px;
+  }
+  header p { color: var(--muted); font-size: 15px; margin-top: 4px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px 16px; text-align: center; box-shadow: var(--shadow);
+  }
+  .stat .num { font-family: 'Fraunces', serif; font-size: 30px; font-weight: 700; line-height: 1; }
+  .stat .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
+  .stat.streak .num { color: var(--pink-dark); }
+
+  /* Card */
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 24px;
+  }
+  .card h2 { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 16px; font-weight: 600; }
+
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field.wide { grid-column: 1 / -1; }
+  label { font-size: 13px; font-weight: 500; color: var(--muted); }
+  input, textarea, select {
+    font: inherit; color: var(--ink); background: #fffdfb;
+    border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none; border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(232, 120, 138, .18);
+  }
+  textarea { resize: vertical; min-height: 46px; }
+
+  /* Rating stars */
+  .stars { display: flex; gap: 4px; }
+  .stars button {
+    background: none; border: none; cursor: pointer; font-size: 24px; line-height: 1;
+    color: #e6d5ca; padding: 0; transition: transform .1s;
+  }
+  .stars button:hover { transform: scale(1.15); }
+  .stars button.on { color: var(--gold); }
+
+  .submit {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 100%);
+    color: #fff; border: none; border-radius: 14px; padding: 13px;
+    font-size: 15px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 8px 18px -8px var(--pink-dark); transition: transform .12s, box-shadow .12s;
+  }
+  .submit:hover { transform: translateY(-1px); box-shadow: 0 12px 22px -8px var(--pink-dark); }
+  .submit:active { transform: translateY(0); }
+
+  /* List */
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+  .section-head h2 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; }
+  .section-head span { color: var(--muted); font-size: 13px; }
+
+  .day-group + .day-group { margin-top: 20px; }
+  .day-label {
+    font-size: 12px; font-weight: 600; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; padding-left: 4px;
+  }
+  .entry {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 6px 16px -12px rgba(160,90,70,.3);
+    animation: pop .25s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .entry .icon {
+    width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+    background: var(--cream); display: grid; place-items: center; font-size: 22px;
+  }
+  .entry .body { flex: 1; min-width: 0; }
+  .entry .name { font-weight: 600; font-size: 15px; }
+  .entry .meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .entry .meta .rate { color: var(--gold); letter-spacing: 1px; }
+  .entry .notes { font-size: 13px; color: var(--ink); opacity: .8; margin-top: 3px; font-style: italic; }
+  .entry .del {
+    background: none; border: none; color: #d9b8ae; cursor: pointer; font-size: 18px;
+    padding: 6px; border-radius: 8px; transition: background .15s, color .15s;
+  }
+  .entry .del:hover { background: #fdecec; color: var(--pink-dark); }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+  .empty .big { font-size: 40px; display: block; margin-bottom: 10px; opacity: .7; }
+
+  @media (max-width: 560px) {
+    form { grid-template-columns: 1fr; }
+    .stats { gap: 10px; }
+    .stat { padding: 14px 8px; }
+    .stat .num { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="emoji">🍰</span>
+    <h1>Daily Cake Tracker</h1>
+    <p>Because every slice deserves to be remembered.</p>
+  </header>
+
+  <div class="stats" id="stats">
+    <div class="stat streak"><div class="num" id="s-streak">0</div><div class="lbl">Day streak</div></div>
+    <div class="stat"><div class="num" id="s-slices">0</div><div class="lbl">Slices total</div></div>
+    <div class="stat"><div class="num" id="s-rating">–</div><div class="lbl">Avg rating</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Log a cake 🎂</h2>
+    <form id="form">
+      <div class="field wide">
+        <label for="name">What did you eat?</label>
+        <input id="name" name="name" placeholder="e.g. Chocolate fudge" maxlength="80" required />
+      </div>
+      <div class="field">
+        <label for="slices">Slices</label>
+        <input id="slices" name="slices" type="number" min="1" max="20" value="1" />
+      </div>
+      <div class="field">
+        <label for="eaten_on">Date</label>
+        <input id="eaten_on" name="eaten_on" type="date" />
+      </div>
+      <div class="field wide">
+        <label>Rating</label>
+        <div class="stars" id="stars"></div>
+      </div>
+      <div class="field wide">
+        <label for="notes">Notes <span style="opacity:.6">(optional)</span></label>
+        <textarea id="notes" name="notes" placeholder="Frosting was next level…" maxlength="500"></textarea>
+      </div>
+      <button class="submit" type="submit">Add to my cake diary</button>
+    </form>
+  </div>
+
+  <div class="section-head">
+    <h2>Cake diary</h2>
+    <span id="count"></span>
+  </div>
+  <div id="list"></div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let rating = 5;
+
+  // Build star picker
+  const starsEl = $('stars');
+  function renderStars() {
+    starsEl.innerHTML = '';
+    for (let i = 1; i <= 5; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = '★';
+      b.className = i <= rating ? 'on' : '';
+      b.onclick = () => { rating = i; renderStars(); };
+      starsEl.appendChild(b);
+    }
+  }
+  renderStars();
+
+  // Default date = today (local)
+  $('eaten_on').value = new Date().toISOString().slice(0, 10);
+
+  const fmtDay = (iso) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const d = new Date(iso + 'T00:00:00');
+    const yest = new Date(); yest.setDate(yest.getDate() - 1);
+    if (iso === today) return 'Today';
+    if (iso === yest.toISOString().slice(0, 10)) return 'Yesterday';
+    return d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+  };
+
+  async function refresh() {
+    const [cakes, stats] = await Promise.all([
+      fetch('/api/cakes').then((r) => r.json()),
+      fetch('/api/stats').then((r) => r.json()),
+    ]);
+
+    $('s-streak').textContent = stats.streak;
+    $('s-slices').textContent = stats.slices;
+    $('s-rating').textContent = stats.avg_rating > 0 ? stats.avg_rating : '–';
+    $('count').textContent = stats.entries ? stats.entries + (stats.entries === 1 ? ' cake' : ' cakes') : '';
+
+    const list = $('list');
+    if (!cakes.length) {
+      list.innerHTML = '<div class="empty"><span class="big">🍽️</span>No cakes logged yet.<br/>Your diary is hungry — add your first slice above!</div>';
+      return;
+    }
+
+    // Group by day
+    const groups = {};
+    for (const c of cakes) (groups[c.eaten_on] ||= []).push(c);
+
+    list.innerHTML = Object.keys(groups).map((day) => `
+      <div class="day-group">
+        <div class="day-label">${fmtDay(day)}</div>
+        ${groups[day].map(entryHTML).join('')}
+      </div>
+    `).join('');
+  }
+
+  function entryHTML(c) {
+    const stars = '★'.repeat(c.rating) + '☆'.repeat(5 - c.rating);
+    const sliceTxt = c.slices > 1 ? ` · ${c.slices} slices` : '';
+    return `
+      <div class="entry">
+        <div class="icon">🍰</div>
+        <div class="body">
+          <div class="name">${esc(c.name)}</div>
+          <div class="meta"><span class="rate">${stars}</span>${sliceTxt}</div>
+          ${c.notes ? `<div class="notes">“${esc(c.notes)}”</div>` : ''}
+        </div>
+        <button class="del" title="Delete" onclick="del(${c.id})">✕</button>
+      </div>`;
+  }
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+  window.del = async (id) => {
+    await fetch('/api/cakes/' + id, { method: 'DELETE' });
+    refresh();
+  };
+
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      name: $('name').value,
+      slices: $('slices').value,
+      rating,
+      notes: $('notes').value,
+      eaten_on: $('eaten_on').value,
+    };
+    const res = await fetch('/api/cakes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) { alert('Please enter a cake name.'); return; }
+    $('name').value = '';
+    $('notes').value = '';
+    $('slices').value = 1;
+    rating = 5; renderStars();
+    refresh();
+  });
+
+  refresh();
+</script>
+</body>
+</html>

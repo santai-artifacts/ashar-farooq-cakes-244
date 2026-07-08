@@ -1,0 +1,12 @@
+{
+  "name": "cakes",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "bun run --hot server.js",
+    "start": "bun run server.js"
+  },
+  "dependencies": {
+    "hono": "^4.6.3"
+  }
+}
